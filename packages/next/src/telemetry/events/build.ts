@@ -59,12 +59,12 @@ type AnalyzeEventCompleted =
       success: true
       totalPageCount: number
       mode: 'output' | 'server' | 'build'
-      fromSkill: boolean
+      fromSkill?: 'next-bundle-optimizer'
     }
   | {
       success: false
       mode: 'output' | 'server' | 'build'
-      fromSkill: boolean
+      fromSkill?: 'next-bundle-optimizer'
     }
 
 export function eventAnalyzeCompleted(event: AnalyzeEventCompleted): {

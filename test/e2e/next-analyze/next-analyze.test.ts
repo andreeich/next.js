@@ -162,7 +162,10 @@ describe('next analyze', () => {
     )
     const exit = next
       .runCommand(['analyze', '--port', '0', '--snapshot', name], {
-        env: { NEXT_TELEMETRY_DEBUG: '1', NEXT_TELEMETRY_SKILL: '' },
+        env: {
+          NEXT_TELEMETRY_DEBUG: '1',
+          NEXT_TELEMETRY_SKILL: 'unrelated-skill',
+        },
         onStdout(msg) {
           stdoutBuffer += msg
           const match = stdoutBuffer.match(/http:\/\/[^\s]+/)
@@ -209,9 +212,11 @@ describe('next analyze', () => {
           expect.objectContaining({
             success: true,
             mode: 'server',
-            fromSkill: false,
           }),
         ])
+        expect(
+          findAllTelemetryEvents(stderrBuffer, 'NEXT_ANALYZE_COMPLETED')[0]
+        ).not.toHaveProperty('fromSkill')
       })
     } finally {
       serveProcess?.kill()
@@ -240,7 +245,7 @@ describe('next analyze', () => {
       expect.objectContaining({
         success: true,
         mode: 'output',
-        fromSkill: true,
+        fromSkill: 'next-bundle-optimizer',
       }),
     ])
     expect(fresh.stdout).toContain('Analyzing a production build')
@@ -651,7 +656,7 @@ describe('next analyze', () => {
       expect.objectContaining({
         success: true,
         mode: 'build',
-        fromSkill: true,
+        fromSkill: 'next-bundle-optimizer',
       }),
     ])
     const analyzeDir = path.join(next.testDir, '.next/diagnostics/analyze')

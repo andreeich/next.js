@@ -427,7 +427,7 @@ export async function initialize(opts: {
           const telemetry = traceGlobals.get('telemetry') as
             | Telemetry
             | undefined
-          telemetry?.record(eventRequestInsightsUsed('web-ui', false))
+          telemetry?.record(eventRequestInsightsUsed('web-ui'))
           res.statusCode = 204
           res.end()
           return

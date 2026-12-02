@@ -48,6 +48,7 @@ export default async function analyze({
 }: AnalyzeOptions): Promise<SnapshotMetadata> {
   if (snapshot !== undefined) snapshotNameSchema.parse(snapshot)
   let lockfile: Lockfile | undefined
+  let analysisCompleted = false
   try {
     // analyze is Turbopack-only. Mirror what parseBundlerArgs does for build/dev
     // so every process.env.TURBOPACK consumer in this run agrees with the bundler choice.
@@ -124,28 +125,34 @@ export default async function analyze({
     }
     Log.event(logMessage)
 
-    if (!output) {
-      await startServer(analyzeDir, port)
-    }
     telemetry.record(
       eventAnalyzeCompleted({
         success: true,
         mode: output ? 'output' : 'server',
-        fromSkill: process.env.NEXT_TELEMETRY_SKILL === 'next-bundle-optimizer',
+        fromSkill:
+          process.env.NEXT_TELEMETRY_SKILL === 'next-bundle-optimizer'
+            ? 'next-bundle-optimizer'
+            : undefined,
         durationInSeconds: Math.round(analyzeDuration),
         totalPageCount: routes.length,
       })
     )
+    analysisCompleted = true
+    if (!output) {
+      await startServer(analyzeDir, port)
+    }
     return metadata
   } catch (e) {
     const telemetry = traceGlobals.get('telemetry') as Telemetry | undefined
-    if (telemetry) {
+    if (telemetry && !analysisCompleted) {
       telemetry.record(
         eventAnalyzeCompleted({
           success: false,
           mode: output ? 'output' : 'server',
           fromSkill:
-            process.env.NEXT_TELEMETRY_SKILL === 'next-bundle-optimizer',
+            process.env.NEXT_TELEMETRY_SKILL === 'next-bundle-optimizer'
+              ? 'next-bundle-optimizer'
+              : undefined,
         })
       )
     }

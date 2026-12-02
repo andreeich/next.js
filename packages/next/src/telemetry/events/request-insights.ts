@@ -1,6 +1,6 @@
 export function eventRequestInsightsUsed(
   source: 'cli-list' | 'cli-get' | 'web-ui',
-  fromSkill: boolean
+  fromSkill?: 'next-performance'
 ) {
   return {
     eventName: 'NEXT_REQUEST_INSIGHTS_USED',

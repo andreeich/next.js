@@ -154,6 +154,8 @@ async function loadSnapshot(
     eventRequestInsightsUsed(
       source,
       process.env.NEXT_TELEMETRY_SKILL === 'next-performance'
+        ? 'next-performance'
+        : undefined
     )
   )
 

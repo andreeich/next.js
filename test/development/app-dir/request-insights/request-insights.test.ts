@@ -200,7 +200,7 @@ describe('request insights', () => {
     expect(JSON.parse(list.stdout)).toHaveProperty('requests')
     expect(
       findAllTelemetryEvents(list.cliOutput, 'NEXT_REQUEST_INSIGHTS_USED')
-    ).toEqual([{ source: 'cli-list', fromSkill: true }])
+    ).toEqual([{ source: 'cli-list', fromSkill: 'next-performance' }])
 
     const get = await next.runCommand(
       [
@@ -217,7 +217,7 @@ describe('request insights', () => {
     expect(JSON.parse(get.stdout).request.requestId).toBe(requestId)
     expect(
       findAllTelemetryEvents(get.cliOutput, 'NEXT_REQUEST_INSIGHTS_USED')
-    ).toEqual([{ source: 'cli-get', fromSkill: false }])
+    ).toEqual([{ source: 'cli-get' }])
   })
 
   it('keeps outer server and app render spans on the same request', async () => {
@@ -2020,7 +2020,7 @@ describe('request insights', () => {
     await retry(async () => {
       expect(
         findAllTelemetryEvents(next.cliOutput, 'NEXT_REQUEST_INSIGHTS_USED')
-      ).toContainEqual({ source: 'web-ui', fromSkill: false })
+      ).toContainEqual({ source: 'web-ui' })
     })
   })
 })
