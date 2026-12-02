@@ -1021,6 +1021,7 @@ function RequestOverview({
       <span>{overview.spanSummary}</span>
       {rscPayload ? (
         <Tooltip
+          asChild
           className="request-insights-rsc-payload-tooltip"
           title={RSC_PAYLOAD_ESTIMATE_DESCRIPTION}
         >
