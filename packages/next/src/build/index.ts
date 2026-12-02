@@ -118,6 +118,7 @@ import {
   eventPackageUsedInGetServerSideProps,
   eventBuildCompleted,
   eventBuildFailed,
+  eventAnalyzeCompleted,
 } from '../telemetry/events'
 import type { EventBuildFeatureUsage } from '../telemetry/events'
 import { Telemetry } from '../telemetry/storage'
@@ -5054,6 +5055,17 @@ export default async function build(
           appDirOnly,
           noMangling: NextBuildContext.noMangling ?? false,
         })
+        telemetry.record(
+          eventAnalyzeCompleted({
+            success: true,
+            mode: 'build',
+            fromSkill:
+              process.env.NEXT_TELEMETRY_SKILL === 'next-bundle-optimizer',
+            durationInSeconds: Math.floor((Date.now() - buildStartTime) / 1000),
+            totalPageCount: routes.length,
+          })
+        )
+        await telemetry.flush()
       }
 
       await pendingUpgradeNudge

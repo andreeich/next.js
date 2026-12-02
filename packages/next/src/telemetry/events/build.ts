@@ -58,9 +58,13 @@ type AnalyzeEventCompleted =
       durationInSeconds: number
       success: true
       totalPageCount: number
+      mode: 'output' | 'server' | 'build'
+      fromSkill: boolean
     }
   | {
       success: false
+      mode: 'output' | 'server' | 'build'
+      fromSkill: boolean
     }
 
 export function eventAnalyzeCompleted(event: AnalyzeEventCompleted): {

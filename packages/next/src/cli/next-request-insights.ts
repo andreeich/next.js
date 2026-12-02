@@ -1,4 +1,6 @@
 import path from 'path'
+import { Telemetry } from '../telemetry/storage'
+import { eventRequestInsightsUsed } from '../telemetry/events/request-insights'
 import { readLockfileContent, parseDevServerInfo } from '../build/lockfile'
 import { getProjectDir } from '../lib/get-project-dir'
 import { formatDuration } from '../shared/lib/format-duration'
@@ -46,7 +48,7 @@ export async function listRequestInsights(
   directory?: string,
   rawJson = false
 ) {
-  const snapshot = await loadSnapshot(options, directory)
+  const snapshot = await loadSnapshot(options, directory, 'cli-list')
   if (rawJson && options.json) {
     console.log(JSON.stringify(snapshot, null, 2))
     return
@@ -104,7 +106,7 @@ export async function getRequestInsight(
   options: GetRequestInsightOptions,
   directory?: string
 ) {
-  const snapshot = await loadSnapshot(options, directory)
+  const snapshot = await loadSnapshot(options, directory, 'cli-get')
   const request = findRequest(snapshot.requests, requestId, options.kind)
 
   if (options.json) {
@@ -116,7 +118,8 @@ export async function getRequestInsight(
 
 async function loadSnapshot(
   options: DevServerOptions,
-  directory: string | undefined
+  directory: string | undefined,
+  source: 'cli-list' | 'cli-get'
 ): Promise<RequestInsightsSnapshot> {
   const devServerUrl = options.url
     ? parseDevServerUrl(options.url)
@@ -146,6 +149,13 @@ async function loadSnapshot(
       `Invalid response from ${endpoint.toString()}: expected requests and fetches to be arrays.`
     )
   }
+
+  await new Telemetry({ distDir: process.cwd(), skipNotify: true }).record(
+    eventRequestInsightsUsed(
+      source,
+      process.env.NEXT_TELEMETRY_SKILL === 'next-performance'
+    )
+  )
 
   return data
 }

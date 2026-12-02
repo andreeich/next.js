@@ -124,17 +124,18 @@ export default async function analyze({
     }
     Log.event(logMessage)
 
+    if (!output) {
+      await startServer(analyzeDir, port)
+    }
     telemetry.record(
       eventAnalyzeCompleted({
         success: true,
+        mode: output ? 'output' : 'server',
+        fromSkill: process.env.NEXT_TELEMETRY_SKILL === 'next-bundle-optimizer',
         durationInSeconds: Math.round(analyzeDuration),
         totalPageCount: routes.length,
       })
     )
-
-    if (!output) {
-      await startServer(analyzeDir, port)
-    }
     return metadata
   } catch (e) {
     const telemetry = traceGlobals.get('telemetry') as Telemetry | undefined
@@ -142,6 +143,9 @@ export default async function analyze({
       telemetry.record(
         eventAnalyzeCompleted({
           success: false,
+          mode: output ? 'output' : 'server',
+          fromSkill:
+            process.env.NEXT_TELEMETRY_SKILL === 'next-bundle-optimizer',
         })
       )
     }
