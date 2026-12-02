@@ -13,6 +13,8 @@ import type {
 } from './app-render/work-unit-async-storage.external'
 import { workUnitAsyncStorage } from './app-render/work-unit-async-storage.external'
 import { getServerReact, getClientReact } from './runtime-reacts.external'
+import { addToLedger, type MinLedger } from './app-render/ledgers'
+import { RuntimeDataStage } from '../shared/lib/rsc-transport'
 
 export function isHangingPromiseRejectionError(
   err: unknown
@@ -273,6 +275,16 @@ export type PrerenderDataTracking = {
    */
   readonly runtimeDataAccessed: PromiseWithResolvers<boolean>
 
+  /**
+   * With `experimental.ledgers`, the built-in runtime data ledger. Each
+   * access also records the first stage it affects, at the time of the
+   * access, so React attributes it to the segment whose output made the
+   * access. Each segment's total is then the earliest stage a runtime request
+   * would render more of that segment (`TransportSegmentData['u']`). Null
+   * without Ledgers.
+   */
+  readonly runtimeDataLedger: MinLedger | null
+
   /** Corresponds to `PrefetchHint.ShouldAttemptStaticShell`. */
   shouldAttemptStaticShell: boolean
   /** Corresponds to `PrefetchHint.ShouldAttemptStaticPrefetch`. */
@@ -281,9 +293,13 @@ export type PrerenderDataTracking = {
   shouldAttemptStaticNavigation: boolean
 }
 
-export function createPrerenderDataTracking(): PrerenderDataTracking {
+export function createPrerenderDataTracking(
+  // The built-in identity, read through ComponentMod. Only used with Ledgers.
+  runtimeDataLedger: MinLedger | null
+): PrerenderDataTracking {
   return {
     runtimeDataAccessed: createPromiseWithResolvers(),
+    runtimeDataLedger: process.env.__NEXT_LEDGERS ? runtimeDataLedger : null,
     shouldAttemptStaticShell: true,
     shouldAttemptStaticPrefetch: true,
     shouldAttemptStaticNavigation: true,
@@ -437,6 +453,7 @@ function trackRuntimeDataAccessed(
               stagedRendering,
               firstAffectedStage
             )
+            recordRuntimeDataAccess(prerenderDataTracking, firstAffectedStage)
           }
           break
         }
@@ -471,6 +488,7 @@ function trackRuntimeDataAccessed(
                 stagedRendering,
                 firstAffectedStage
               )
+              recordRuntimeDataAccess(prerenderDataTracking, firstAffectedStage)
             }
             break
           }
@@ -498,6 +516,7 @@ function trackRuntimeDataAccessed(
               stagedRendering,
               firstAffectedStage
             )
+            recordRuntimeDataAccess(prerenderDataTracking, firstAffectedStage)
           }
           break
         }
@@ -620,6 +639,37 @@ function markRuntimeDataAccessWhenStageReached(
       targetStage,
       runtimeDataAccessed.resolve.bind(null, true)
     )
+  }
+}
+
+/**
+ * Records the first stage a runtime data access affects in the runtime data
+ * ledger, if the prerender tracks each segment's runtime data. React
+ * attributes the write to the segment whose Flight task made the access, so
+ * this must run at the access, in its own context.
+ *
+ * Unlike `runtimeDataAccessed`, this isn't delayed until the affected stage:
+ * the value says which stage it affects, so it doesn't matter where in the
+ * stream the write lands.
+ */
+function recordRuntimeDataAccess(
+  prerenderDataTracking: PrerenderDataTracking,
+  firstAffectedStage: StaticPrerenderStage
+): void {
+  const { runtimeDataLedger } = prerenderDataTracking
+  if (runtimeDataLedger !== null) {
+    addToLedger(runtimeDataLedger, getRuntimeDataStage(firstAffectedStage))
+  }
+}
+
+function getRuntimeDataStage(stage: StaticPrerenderStage): RuntimeDataStage {
+  switch (stage) {
+    case RenderStage.ShellStatic:
+      return RuntimeDataStage.Shell
+    case RenderStage.PrefetchStatic:
+      return RuntimeDataStage.Prefetch
+    case RenderStage.NavigationStatic:
+      return RuntimeDataStage.Navigation
   }
 }
 

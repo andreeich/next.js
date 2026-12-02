@@ -56,6 +56,20 @@ export const StaleTimeLedger: MinLedger | null =
     : null
 
 /**
+ * The built-in runtime data ledger. Each entry is the first static stage
+ * (a `RenderStage`) affected by runtime data that a static prerender read, so
+ * a segment's total is the earliest stage a runtime request would render more
+ * of it. Created and shared the same way as `VaryParamsLedger`. It's null
+ * when Ledgers are disabled. There's no userspace transport: without built-in
+ * Ledgers, runtime data access is only tracked for the whole response.
+ */
+export const RuntimeDataLedger: MinLedger | null =
+  process.env.__NEXT_LEDGERS &&
+  typeof reactWithLedgers.createMinLedger === 'function'
+    ? reactWithLedgers.createMinLedger()
+    : null
+
+/**
  * Wraps `data` so the writes Flight attributes to it while rendering it are
  * totalled per ledger. On the client each total decodes as a promise that
  * settles when the response finishes streaming, with the entries received by
@@ -75,6 +89,17 @@ export const captureLedgers = reactWithLedgers.captureLedgers as {
   ): {
     data: T
     ledgers: [PromiseLike<Set<Entry>>, PromiseLike<number | undefined>]
+  }
+  <T, Entry>(
+    data: T,
+    ledgers: readonly [SetLedger<Entry>, MinLedger, MinLedger]
+  ): {
+    data: T
+    ledgers: [
+      PromiseLike<Set<Entry>>,
+      PromiseLike<number | undefined>,
+      PromiseLike<number | undefined>,
+    ]
   }
 }
 
