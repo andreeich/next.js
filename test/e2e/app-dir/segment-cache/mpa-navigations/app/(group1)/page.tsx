@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { LinkAccordion } from '../../components/link-accordion'
 
 export default async function Page() {
   return (
@@ -9,6 +10,9 @@ export default async function Page() {
       </p>
       <p>
         <Link href="/foo">/foo</Link>
+      </p>
+      <p>
+        <LinkAccordion href="/foo">/foo (accordion)</LinkAccordion>
       </p>
     </>
   )
