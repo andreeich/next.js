@@ -129,10 +129,7 @@ export default async function analyze({
       eventAnalyzeCompleted({
         success: true,
         mode: output ? 'output' : 'server',
-        fromSkill:
-          process.env.NEXT_TELEMETRY_SKILL === 'next-bundle-optimizer'
-            ? 'next-bundle-optimizer'
-            : undefined,
+        fromSkill: process.env.NEXT_TELEMETRY_SKILL,
         durationInSeconds: Math.round(analyzeDuration),
         totalPageCount: routes.length,
       })
@@ -149,10 +146,7 @@ export default async function analyze({
         eventAnalyzeCompleted({
           success: false,
           mode: output ? 'output' : 'server',
-          fromSkill:
-            process.env.NEXT_TELEMETRY_SKILL === 'next-bundle-optimizer'
-              ? 'next-bundle-optimizer'
-              : undefined,
+          fromSkill: process.env.NEXT_TELEMETRY_SKILL,
         })
       )
     }

@@ -151,12 +151,7 @@ async function loadSnapshot(
   }
 
   await new Telemetry({ distDir: process.cwd(), skipNotify: true }).record(
-    eventRequestInsightsUsed(
-      source,
-      process.env.NEXT_TELEMETRY_SKILL === 'next-performance'
-        ? 'next-performance'
-        : undefined
-    )
+    eventRequestInsightsUsed(source, process.env.NEXT_TELEMETRY_SKILL)
   )
 
   return data

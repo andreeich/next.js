@@ -211,7 +211,7 @@ describe('request insights', () => {
         'request',
         '--json',
       ],
-      { env: { NEXT_TELEMETRY_DEBUG: '1', NEXT_TELEMETRY_SKILL: '' } }
+      { env: { NEXT_TELEMETRY_DEBUG: '1' } }
     )
     expect(get.code).toBe(0)
     expect(JSON.parse(get.stdout).request.requestId).toBe(requestId)

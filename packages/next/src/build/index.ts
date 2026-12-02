@@ -5059,10 +5059,7 @@ export default async function build(
           eventAnalyzeCompleted({
             success: true,
             mode: 'build',
-            fromSkill:
-              process.env.NEXT_TELEMETRY_SKILL === 'next-bundle-optimizer'
-                ? 'next-bundle-optimizer'
-                : undefined,
+            fromSkill: process.env.NEXT_TELEMETRY_SKILL,
             durationInSeconds: Math.floor((Date.now() - buildStartTime) / 1000),
             totalPageCount: routes.length,
           })

@@ -212,11 +212,9 @@ describe('next analyze', () => {
           expect.objectContaining({
             success: true,
             mode: 'server',
+            fromSkill: 'unrelated-skill',
           }),
         ])
-        expect(
-          findAllTelemetryEvents(stderrBuffer, 'NEXT_ANALYZE_COMPLETED')[0]
-        ).not.toHaveProperty('fromSkill')
       })
     } finally {
       serveProcess?.kill()
